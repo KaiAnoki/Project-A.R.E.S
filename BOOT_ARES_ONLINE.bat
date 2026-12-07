@@ -34,7 +34,7 @@ if errorlevel 1 goto :fail
 
 echo [ARES] Installing dependencies...
 python -m pip install --upgrade pip >nul
-python -m pip install -r requirements.txt
+python -m pip install --require-hashes -r requirements.txt
 if errorlevel 1 goto :fail
 
 echo [ARES] Checking Ollama service...

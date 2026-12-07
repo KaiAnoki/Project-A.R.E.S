@@ -36,7 +36,7 @@ The application separates command routing, memory retrieval, model selection, an
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install --require-hashes -r requirements.txt
 ollama pull phi3:mini
 uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
@@ -82,11 +82,24 @@ Keep the service bound to localhost unless you add authentication and network co
 ## Test it
 
 ```bash
-python -m pip install -r requirements-dev.txt
+python -m pip install --require-hashes -r requirements-dev.txt
 pytest -q
 ```
 
-The test suite does not require a running Ollama instance.
+The test suite does not require a running Ollama instance. It exercises the browser page and static script, API validation, and a memory/task workflow with a temporary SQLite database. General chat still requires a real local model.
+
+## Dependency maintenance
+
+`requirements.in` lists direct runtime dependencies. `requirements.txt` and `requirements-dev.txt` pin the complete runtime and test dependency sets with package hashes. They are generated with universal platform markers for Python 3.11 and newer, including Windows-only and Unix-only dependencies. The development resolution is constrained to the runtime lock.
+
+To update dependencies, edit the `.in` files and regenerate both locks with [uv](https://docs.astral.sh/uv/) 0.13.13 from the repository root:
+
+```bash
+uv pip compile requirements.in --universal --python-version 3.11 --generate-hashes -o requirements.txt
+uv pip compile requirements-dev.in -c requirements.txt --universal --python-version 3.11 --generate-hashes -o requirements-dev.txt
+```
+
+Use a clean virtual environment to install and test the new locks. Scan the installed environment with `pip-audit`; package advisory matches alone do not establish that an exploit is reachable in this application. The FastAPI/Starlette updates also replace older static-file and request-parsing implementations covered by upstream advisories. Windows execution and real Ollama generation require separate verification on those environments.
 
 ## Project layout
 
